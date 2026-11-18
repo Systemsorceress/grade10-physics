@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Force & Motion — Year 10 Physics</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --panel:#172033;
+  --panel2:#1e293b;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --blue:#38bdf8;
+  --blue2:#0ea5e9;
+  --red:#f43f5e;
+  --green:#10b981;
+  --yellow:#facc15;
+  --purple:#a78bfa;
+  --border:#334155;
+  --shadow:0 18px 50px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{
+  background:radial-gradient(circle at 20% 10%,#172554 0,#0f172a 38%,#080f1f 100%);
+  color:var(--text);
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.deck{height:100vh;position:relative;overflow:hidden}
+.slides{height:calc(100vh - 76px);position:relative}
+.slide{
+  position:absolute;inset:0;
+  padding:clamp(28px,5vh,58px) clamp(22px,6vw,90px) 28px;
+  display:flex;flex-direction:column;
+  opacity:0;transform:translateX(35px);
+  pointer-events:none;
+  transition:opacity .35s ease,transform .35s ease;
+  overflow:auto;
+}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:auto}
+.slide.prev{transform:translateX(-35px)}
+.eyebrow{
+  color:var(--blue);font-weight:800;text-transform:uppercase;
+  letter-spacing:.12em;font-size:.78rem;margin-bottom:8px
+}
+h1{font-size:clamp(2rem,5vw,4.6rem);line-height:1.02;margin:0 0 16px}
+h2{font-size:clamp(1.7rem,3.5vw,3rem);line-height:1.05;margin:0 0 12px}
+h3{margin:0 0 10px;font-size:1.15rem}
+p{color:#dbe5f1;line-height:1.6}
+.lead{font-size:clamp(1rem,2vw,1.3rem);max-width:800px}
+.center{justify-content:center}
+.centered{text-align:center;align-items:center}
+.grid{display:grid;gap:16px}
+.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){
+  .grid2,.grid3,.grid4{grid-template-columns:1fr}
+  .slide{padding:24px 18px 20px}
+}
+.card{
+  background:linear-gradient(145deg,rgba(30,41,59,.96),rgba(15,23,42,.96));
+  border:1px solid var(--border);border-radius:18px;padding:20px;
+  box-shadow:var(--shadow)
+}
+.big-card{padding:clamp(22px,4vw,38px)}
+.muted{color:var(--muted)}
+.accent{color:var(--blue)}
+.success{color:var(--green)}
+.danger{color:var(--red)}
+.yellow{color:var(--yellow)}
+.formula{
+  display:inline-block;padding:18px 26px;border:1px solid #155e75;
+  background:#082f49;border-radius:16px;color:#e0f2fe;
+  font-size:clamp(1.2rem,3vw,2rem);font-weight:800
+}
+.callout{
+  margin-top:18px;padding:16px 18px;border-left:4px solid var(--yellow);
+  background:rgba(250,204,21,.08);border-radius:10px;color:#fde68a
+}
+button.option,.action{
+  border:1px solid var(--border);background:#1e293b;color:var(--text);
+  border-radius:13px;padding:14px 18px;font-weight:700;
+  transition:.18s;min-height:50px
+}
+button.option:hover,.action:hover{transform:translateY(-2px);border-color:var(--blue);background:#24344d}
+button.option.correct,.correct{background:rgba(16,185,129,.18)!important;border-color:var(--green)!important;color:#bbf7d0!important}
+button.option.wrong,.wrong{background:rgba(244,63,94,.16)!important;border-color:var(--red)!important;color:#fecdd3!important}
+.explain{
+  display:none;margin-top:16px;padding:16px;border-radius:13px;
+  background:#0b172b;border:1px solid #334155
+}
+.explain.show{display:block}
+.teacher{
+  border-left:4px solid var(--purple);background:rgba(167,139,250,.08);
+  padding:14px 18px;border-radius:10px;color:#ddd6fe;margin-top:16px
+}
+.timeline{display:flex;align-items:center;gap:10px;margin:24px 0;flex-wrap:wrap}
+.timebox{
+  flex:1;min-width:130px;text-align:center;padding:20px;
+  background:#0b172b;border:1px solid var(--border);border-radius:14px
+}
+.arrow{font-size:1.5rem;color:var(--blue)}
+.reveal{display:none}
+.reveal.show{display:block}
+.range-wrap{padding:22px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.value-display{font-size:1.7rem;font-weight:800;color:var(--blue);margin-bottom:14px}
+.numberline{position:relative;height:95px;margin:8px 10px 0}
+.numberline .line{position:absolute;top:45px;left:0;right:0;height:4px;background:#64748b}
+.tick{position:absolute;top:35px;width:2px;height:24px;background:#cbd5e1}
+.tick span{position:absolute;top:28px;transform:translateX(-50%);font-size:.75rem;color:#cbd5e1}
+.marker{
+  position:absolute;top:17px;width:30px;height:30px;border-radius:50%;
+  background:var(--blue);box-shadow:0 0 25px rgba(56,189,248,.55);
+  transform:translateX(-50%);transition:left .15s
+}
+.path-svg{width:100%;height:230px;background:#0b172b;border-radius:16px;border:1px solid var(--border)}
+.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+@media(max-width:600px){.choice-grid{grid-template-columns:1fr}}
+.diagram{width:100%;max-width:780px}
+.feedback{font-weight:800;margin-top:12px;min-height:24px}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:500px}
+th,td{padding:13px;border:1px solid var(--border);text-align:left}
+th{background:#172554;color:#bae6fd}
+td{background:#111c31}
+.input-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=number],select,.text-input{
+  background:#0b172b;color:var(--text);border:1px solid var(--border);
+  border-radius:10px;padding:12px;width:150px
+}
+.race{
+  position:relative;height:220px;background:#081225;border:1px solid var(--border);
+  border-radius:18px;overflow:hidden;padding:22px
+}
+.track{position:absolute;left:20px;right:20px;height:70px;border-bottom:3px dashed #475569}
+.track:nth-child(1){top:28px}.track:nth-child(2){top:125px}
+.car{position:absolute;font-size:2rem;left:20px;transition:none}
+.carA{top:45px}.carB{top:142px}
+.finish{position:absolute;right:25px;top:18px;bottom:18px;border-left:3px solid var(--yellow)}
+.svgbox{background:#081225;border:1px solid var(--border);border-radius:16px;padding:12px}
+.quiz-snippets span{
+  display:inline-block;padding:10px 14px;background:#1e293b;border:1px solid var(--border);
+  border-radius:9px;margin:5px;cursor:pointer
+}
+.quiz-snippets span.selected{border-color:var(--blue);color:var(--blue);background:#082f49}
+.graph{width:100%;height:300px}
+.graph svg{width:100%;height:100%}
+.graph text{fill:#cbd5e1;font-size:12px}
+.graph .axis{stroke:#64748b;stroke-width:2}
+.graph .gridline{stroke:#1e3a5f;stroke-width:1}
+.graph .curve{fill:none;stroke:var(--blue);stroke-width:5}
+.graph .point{fill:var(--red);stroke:#fff;stroke-width:2}
+.mini-graphs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:700px){.mini-graphs{grid-template-columns:1fr}}
+.mini{
+  background:#081225;border:1px solid var(--border);border-radius:14px;
+  padding:10px;text-align:center
+}
+.mini svg{width:100%;height:120px}
+.ladder{display:grid;gap:10px}
+.ladder-item{
+  padding:16px;border:1px solid var(--border);border-radius:13px;
+  background:#111c31;display:flex;justify-content:space-between;gap:12px;align-items:center
+}
+.locked{opacity:.45}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;border-radius:999px;
+  padding:9px 14px;background:rgba(16,185,129,.12);color:#86efac;
+  border:1px solid var(--green);font-weight:800
+}
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.summary-grid{grid-template-columns:1fr}}
+.summary-card{padding:15px;border:1px solid var(--border);border-radius:14px;background:#111c31}
+.check{
+  display:flex;gap:10px;align-items:center;padding:11px;border-radius:10px;
+  background:#0b172b;border:1px solid var(--border);cursor:pointer
+}
+.check input{accent-color:var(--green);width:18px;height:18px}
+.navbar{
+  position:fixed;bottom:0;left:0;right:0;height:76px;
+  background:rgba(8,15,31,.94);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);display:flex;align-items:center;
+  gap:12px;padding:10px clamp(12px,4vw,50px);z-index:100
+}
+.navbar button{
+  background:#1e293b;color:var(--text);border:1px solid var(--border);
+  border-radius:10px;padding:11px 18px;font-weight:800
+}
+.navbar button:hover{border-color:var(--blue)}
+.progress-area{flex:1;display:flex;align-items:center;gap:14px;min-width:100px}
+.progress-track{height:7px;background:#1e293b;border-radius:99px;overflow:hidden;flex:1}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));width:4%;transition:.3s}
+.counter{white-space:nowrap;color:#cbd5e1;font-weight:700;font-size:.9rem}
+.badge-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.small{font-size:.85rem}
+.hero-icon{font-size:5rem;margin-bottom:12px}
+.stat{font-size:2rem;font-weight:900;color:var(--blue)}
+.toggle-group{display:flex;gap:8px;flex-wrap:wrap}
+.toggle-group button.active{background:#075985;border-color:var(--blue);color:white}
+.step{display:none}
+.step.show{display:block}
+.step-number{
+  width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;
+  background:#075985;color:white;font-weight:900;margin-right:8px
+}
+.motion-object{
+  font-size:2rem;position:absolute;left:0;top:50%;transform:translateY(-50%);
+  transition:left .15s
+}
+.motion-track{height:70px;position:relative;background:#0b172b;border-radius:14px;border:1px solid var(--border);overflow:hidden}
+.motion-track:before{
+  content:"";position:absolute;left:5%;right:5%;top:50%;height:4px;background:#475569
+}
+hr{border:0;border-top:1px solid var(--border);margin:20px 0}
+@media(max-height:650px){
+  .slides{height:calc(100vh - 62px)}
+  .navbar{height:62px}
+  .slide{padding-top:18px}
+  .card{padding:14px}
+  h1{font-size:2.3rem}
+  h2{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+<div class="deck">
+<main class="slides">
+
+<!-- 1 -->
+<section class="slide active centered center">
+  <div class="eyebrow">Year 10 Physics • Force & Motion</div>
+  <div class="hero-icon">🧍‍♀️</div>
+  <h1>Are You Moving?</h1>
+  <p class="lead">You are sitting in a classroom. <strong>Are you moving?</strong></p>
+  <div class="choice-grid" style="max-width:650px;width:100%">
+    <button class="option" onclick="mc(this,'hook','wrong')">A — Yes</button>
+    <button class="option" onclick="mc(this,'hook','wrong')">B — No</button>
+    <button class="option" onclick="mc(this,'hook','correct')">C — It depends</button>
+  </div>
+  <div id="hook" class="explain" style="max-width:800px">
+    <strong class="success">C — It depends!</strong>
+    <p>You are stationary relative to your desk, but moving relative to Earth's rotation and orbit.</p>
+    <div class="teacher"><strong>Teacher Prompt:</strong> “So before we say something is moving, we need to ask: moving relative to what?”</div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">01 • Motion</div>
+  <h2>What is Motion?</h2>
+  <p class="lead"><strong>Motion = a change in position over time.</strong></p>
+  <div class="timeline">
+    <div class="timebox"><strong>t = 0 s</strong><br><span class="accent">0 m</span></div>
+    <span class="arrow">→</span>
+    <div class="timebox"><strong>t = 2 s</strong><br><span class="accent">10 m</span></div>
+    <span class="arrow">→</span>
+    <div class="timebox"><strong>t = 4 s</strong><br><span class="accent">20 m</span></div>
+  </div>
+  <div class="grid grid2">
+    <div class="card">
+      <h3>Quick Check</h3>
+      <p>The person's position changed. Is the person experiencing motion?</p>
+      <div class="toggle-group">
+        <button class="action" onclick="yesNo(this,true,'motionCheck')">Yes</button>
+        <button class="action" onclick="yesNo(this,false,'motionCheck')">No</button>
+      </div>
+      <div id="motionCheck" class="feedback"></div>
+    </div>
+    <div class="card">
+      <h3>Which one is moving?</h3>
+      <div class="choice-grid">
+        <button class="option" onclick="mc(this,'busReveal','correct')">🚌 Bus</button>
+        <button class="option" onclick="mc(this,'busReveal','wrong')">🪑 Chair</button>
+        <button class="option" onclick="mc(this,'busReveal','wrong')">🌳 Tree</button>
+      </div>
+      <div id="busReveal" class="explain">
+        <strong class="success">🚌 Bus!</strong>
+        <p>But can the bus ever be stationary? <strong>Yes — relative to a passenger sitting inside it.</strong> Motion depends on the reference frame.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">02 • Position</div>
+  <h2>Position: “Where Am I?”</h2>
+  <p class="lead">Position tells us <strong>where an object is compared to a chosen reference point.</strong></p>
+  <div class="card range-wrap">
+    <div class="value-display" id="positionText">Current Position: 0 meters from the reference point (0 m)</div>
+    <input id="positionRange" type="range" min="0" max="30" step="5" value="0" oninput="updatePosition(this.value)">
+    <div class="numberline">
+      <div class="line"></div>
+      <div class="marker" id="positionMarker" style="left:0%"></div>
+      <div class="tick" style="left:0%"><span>0m</span></div>
+      <div class="tick" style="left:33.33%"><span>10m</span></div>
+      <div class="tick" style="left:66.66%"><span>20m</span></div>
+      <div class="tick" style="left:100%"><span>30m</span></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <p>If the person moves from <strong>10 m</strong> to <strong>30 m</strong>, has their position changed?</p>
+    <button class="action" onclick="reveal('posReveal')">Reveal Answer</button>
+    <div id="posReveal" class="explain"><strong class="success">Yes!</strong> Their position changed from 10 m to 30 m, a change of 20 m.</div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="eyebrow">Brain Test 🧠</div>
+  <h2>Where Is Ali Now?</h2>
+  <div class="card big-card">
+    <p class="lead">Ali is standing <strong>5 m east</strong> of a tree. Then he walks to a point <strong>12 m east</strong> of the tree.</p>
+    <h3>What is Ali's new position?</h3>
+    <div class="choice-grid">
+      <button class="option" onclick="positionBrain(this,false)">A — 5 m</button>
+      <button class="option" onclick="positionBrain(this,false)">B — 7 m</button>
+      <button class="option" onclick="positionBrain(this,true)">C — 12 m</button>
+      <button class="option" onclick="positionBrain(this,false)">D — 17 m</button>
+    </div>
+    <div id="positionDiagram" class="explain"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">03 • Distance</div>
+  <h2>Distance: “How Much Ground Did I Cover?”</h2>
+  <p class="lead"><strong>Distance = total length of the path travelled.</strong> It is a <strong>scalar</strong>, so direction does not matter.</p>
+  <div class="svgbox">
+    <svg class="path-svg" viewBox="0 0 800 230">
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#38bdf8"/></marker></defs>
+      <path d="M110 190 L110 75" stroke="#38bdf8" stroke-width="6" fill="none" marker-end="url(#arr)"/>
+      <path d="M110 75 L600 75" stroke="#38bdf8" stroke-width="6" fill="none" marker-end="url(#arr)"/>
+      <path d="M600 75 L600 145" stroke="#38bdf8" stroke-width="6" fill="none" marker-end="url(#arr)"/>
+      <circle cx="110" cy="190" r="9" fill="#10b981"/><circle cx="600" cy="145" r="9" fill="#f43f5e"/>
+      <text x="70" y="215" fill="#fff">START</text><text x="610" y="150" fill="#fff">FINISH</text>
+      <text x="30" y="130" fill="#f8fafc">Down 5m</text>
+      <text x="300" y="60" fill="#f8fafc">Right 8m</text>
+      <text x="610" y="115" fill="#f8fafc">Up 3m</text>
+    </svg>
+  </div>
+  <button class="action" style="margin-top:15px;width:max-content" onclick="distanceSteps()">Calculate Total Distance</button>
+  <div id="distanceSteps" class="explain"></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="eyebrow">Distance Detective 🕵️</div>
+  <h2>Can You Find the Total Distance?</h2>
+  <div class="card big-card">
+    <p class="lead">A student walks <strong>4 m east → 3 m west → 6 m east.</strong></p>
+    <p>What is the <strong>total distance</strong> travelled?</p>
+    <div class="input-row">
+      <input id="distanceAnswer" type="number" placeholder="Answer">
+      <span>m</span>
+      <button class="action" onclick="checkDistance()">Check Answer</button>
+    </div>
+    <div id="distanceFeedback" class="feedback"></div>
+    <div id="distanceThought" class="explain"><strong class="yellow">Think deeper:</strong><p>But where did they actually end up? That question leads us to <strong>displacement</strong>.</p></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="eyebrow">04 • Displacement</div>
+  <h2>Displacement: “Where Did I End Up?”</h2>
+  <p class="lead"><strong>Displacement = change in position from start to finish, including direction.</strong> It is a <strong>vector</strong>.</p>
+  <div class="toggle-group">
+    <button class="action active" id="distanceViewBtn" onclick="pathView('distance')">Distance View</button>
+    <button class="action" id="displacementViewBtn" onclick="pathView('displacement')">Displacement View</button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <svg id="pathCompare" viewBox="0 0 800 180" style="width:100%;height:180px">
+      <defs><marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L0,8 L9,4z" fill="#38bdf8"/></marker></defs>
+      <line x1="80" y1="120" x2="400" y2="120" stroke="#475569" stroke-width="5"/>
+      <line x1="400" y1="120" x2="160" y2="120" stroke="#475569" stroke-width="5"/>
+      <line x1="160" y1="120" x2="520" y2="120" stroke="#475569" stroke-width="5"/>
+      <circle cx="80" cy="120" r="9" fill="#10b981"/><circle cx="520" cy="120" r="9" fill="#f43f5e"/>
+      <line id="netArrow" x1="80" y1="75" x2="520" y2="75" stroke="#38bdf8" stroke-width="7" marker-end="url(#blueArrow)"/>
+      <text x="55" y="155" fill="#fff">START</text><text x="510" y="155" fill="#fff">FINISH</text>
+      <text id="pathLabel" x="250" y="105" fill="#fff">4 E + 3 W + 6 E = 13 m path</text>
+    </svg>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr><th></th><th>Distance</th><th>Displacement</th></tr>
+      <tr><td>What?</td><td>Total path</td><td>Start → finish</td></tr>
+      <tr><td>Type</td><td>Scalar</td><td>Vector</td></tr>
+      <tr><td>Direction?</td><td>Not needed</td><td>Needed</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">THE BIG BRAIN TEST 🧠🔥</div>
+  <h2>Same Place, Different Answers</h2>
+  <div class="card big-card">
+    <p class="lead">A runner runs <strong>100 m around a circular track</strong> and finishes exactly where they started.</p>
+    <div class="grid grid2">
+      <label>Distance (m)<br><input id="lapDistance" type="number" placeholder="100"></label>
+      <label>Displacement (m)<br><input id="lapDisplacement" type="number" placeholder="0"></label>
+    </div>
+    <button class="action" style="margin-top:18px;width:max-content" onclick="checkLap()">Check</button>
+    <div id="lapFeedback" class="explain"></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="eyebrow">Sorting Game</div>
+  <h2>Distance or Displacement?</h2>
+  <p>Choose the quantity described by each statement.</p>
+  <div id="sortGame" class="grid">
+    <div class="card sort-card" data-answer="distance">
+      <strong>1.</strong> A runner travels 400 m around a track.
+      <div class="toggle-group" style="margin-top:10px">
+        <button class="action" onclick="sortChoice(this,'distance')">DISTANCE 🟢</button>
+        <button class="action" onclick="sortChoice(this,'displacement')">DISPLACEMENT 🔵</button>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="card sort-card" data-answer="displacement">
+      <strong>2.</strong> A car ends up 20 km north of its starting point.
+      <div class="toggle-group" style="margin-top:10px">
+        <button class="action" onclick="sortChoice(this,'distance')">DISTANCE 🟢</button>
+        <button class="action" onclick="sortChoice(this,'displacement')">DISPLACEMENT 🔵</button>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="card sort-card" data-answer="distance">
+      <strong>3.</strong> A person walks 5 m forward and 5 m backward. <span class="muted">(Think total path.)</span>
+      <div class="toggle-group" style="margin-top:10px">
+        <button class="action" onclick="sortChoice(this,'distance')">DISTANCE 🟢</button>
+        <button class="action" onclick="sortChoice(this,'displacement')">DISPLACEMENT 🔵</button>
+      </div><div class="feedback"></div>
+    </div>
+    <div class="card sort-card" data-answer="distance">
+      <strong>4.</strong> The total length of the route was 15 km.
+      <div class="toggle-group" style="margin-top:10px">
+        <button class="action" onclick="sortChoice(this,'distance')">DISTANCE 🟢</button>
+        <button class="action" onclick="sortChoice(this,'displacement')">DISPLACEMENT 🔵</button>
+      </div><div class="feedback"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">05 • Speed</div>
+  <h2>Speed: “How Fast?”</h2>
+  <div class="formula">Speed = Distance ÷ Time</div>
+  <div class="race" style="margin-top:18px">
+    <div class="track"></div><div class="track"></div><div class="finish"></div>
+    <div class="car carA" id="carA">🚗</div>
+    <div class="car carB" id="carB">🏎️</div>
+    <div style="position:absolute;top:6px;left:25px;font-weight:800">A: 100m / 10s = 10 m/s</div>
+    <div style="position:absolute;top:103px;left:25px;font-weight:800">B: 100m / 20s = 5 m/s</div>
+  </div>
+  <button class="action" style="width:max-content;margin-top:15px" onclick="startRace()">🏁 Start Race</button>
+  <div id="raceFeedback" class="feedback"></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="eyebrow">Speed Brain Test</div>
+  <h2>Calculate the Cyclist's Speed</h2>
+  <div class="card big-card">
+    <p class="lead">A cyclist travels <strong>240 m in 30 s.</strong> What is the speed?</p>
+    <div class="choice-grid">
+      <button class="option" onclick="speedQuiz(this,true)">A — 8 m/s</button>
+      <button class="option" onclick="speedQuiz(this,false)">B — 30 m/s</button>
+      <button class="option" onclick="speedQuiz(this,false)">C — 210 m/s</button>
+      <button class="option" onclick="speedQuiz(this,false)">D — 7200 m/s</button>
+    </div>
+    <div id="speedSolution" class="explain"></div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">06 • Direction</div>
+  <h2>But What If Direction Matters?</h2>
+  <div class="grid grid2">
+    <div class="card centered">
+      <div style="font-size:3rem">🚗 →</div>
+      <h3>Car A</h3><div class="stat">20 m/s</div><div class="muted">East</div>
+    </div>
+    <div class="card centered">
+      <div style="font-size:3rem">← 🚗</div>
+      <h3>Car B</h3><div class="stat">20 m/s</div><div class="muted">West</div>
+    </div>
+  </div>
+  <div class="grid grid2" style="margin-top:18px">
+    <div class="card"><p>Do they have the same <strong>speed</strong>?</p>
+      <button class="action" onclick="yesNo(this,true,'sameSpeed')">Yes</button>
+      <button class="action" onclick="yesNo(this,false,'sameSpeed')">No</button>
+      <div id="sameSpeed" class="feedback"></div></div>
+    <div class="card"><p>Do they have the same <strong>velocity</strong>?</p>
+      <button class="action" onclick="yesNo(this,false,'sameVelocity')">Yes</button>
+      <button class="action" onclick="yesNo(this,true,'sameVelocity')">No</button>
+      <div id="sameVelocity" class="feedback"></div></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="eyebrow">07 • Velocity</div>
+  <h2>Velocity</h2>
+  <p class="lead">Velocity = speed <strong>in a given direction.</strong></p>
+  <div class="formula">Velocity = Displacement ÷ Time</div>
+  <div class="card" style="margin-top:18px">
+    <h3>Interactive Velocity Calculator</h3>
+    <div class="input-row">
+      <label>Displacement<br><input id="velDisp" type="number" value="100"></label>
+      <label>Time<br><input id="velTime" type="number" value="20"></label>
+      <label>Direction<br>
+        <select id="velDir"><option>East</option><option>West</option><option>North</option><option>South</option></select>
+      </label>
+      <button class="action" onclick="calcVelocity()">Calculate</button>
+    </div>
+    <div id="velResult" class="formula" style="margin-top:18px">5 m/s East</div>
+  </div>
+  <div class="callout"><strong>Worked Example:</strong> 100 m East ÷ 20 s = <strong>5 m/s East</strong>.</div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="eyebrow">Comparison</div>
+  <h2>Speed vs Velocity</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Feature</th><th>Speed</th><th>Velocity</th></tr>
+      <tr><td>Meaning</td><td>How fast</td><td>How fast + direction</td></tr>
+      <tr><td>Uses</td><td>Distance</td><td>Displacement</td></tr>
+      <tr><td>Type</td><td>Scalar</td><td>Vector</td></tr>
+      <tr><td>Direction</td><td>Not needed</td><td>Required</td></tr>
+      <tr><td>Formula</td><td>distance ÷ time</td><td>displacement ÷ time</td></tr>
+    </table>
+  </div>
+  <div class="callout" style="text-align:center;font-size:1.2rem"><strong>MEMORY TRICK:</strong> Velocity = <strong>Speed + Direction</strong></div>
+  <div class="card" style="margin-top:15px">
+    <h3>Quick Fill</h3>
+    <p>Click the words to complete: <strong>Velocity = ______ + ______</strong></p>
+    <div class="quiz-snippets">
+      <span onclick="snippet(this,'speed')">Speed</span>
+      <span onclick="snippet(this,'direction')">Direction</span>
+      <span onclick="snippet(this,'time')">Time</span>
+      <span onclick="snippet(this,'distance')">Distance</span>
+    </div>
+    <div id="snippetFeedback" class="feedback"></div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="eyebrow">Trick Question 🧠</div>
+  <h2>Is Constant Speed Always Constant Velocity?</h2>
+  <div class="card big-card">
+    <p class="lead">A car travels around a circular track at a constant speed of <strong>20 m/s</strong>. Is its velocity constant?</p>
+    <div class="choice-grid">
+      <button class="option" onclick="circleQuiz(this,false)">YES 🟢</button>
+      <button class="option" onclick="circleQuiz(this,true)">NO 🔴</button>
+    </div>
+    <div id="circleExplain" class="explain">
+      <strong class="success">NO.</strong> The speed stays 20 m/s, but velocity changes because the <strong>direction</strong> changes continuously.
+      <svg viewBox="0 0 700 260" style="width:100%;margin-top:10px">
+        <circle cx="300" cy="130" r="85" fill="none" stroke="#475569" stroke-width="3"/>
+        <circle cx="300" cy="45" r="7" fill="#38bdf8"/><circle cx="385" cy="130" r="7" fill="#38bdf8"/>
+        <circle cx="300" cy="215" r="7" fill="#38bdf8"/><circle cx="215" cy="130" r="7" fill="#38bdf8"/>
+        <path d="M300 45 L390 45 M385 130 L385 220 M300 215 L210 215 M215 130 L215 40" stroke="#f43f5e" stroke-width="6"/>
+        <text x="420" y="50" fill="#f8fafc">velocity →</text>
+        <text x="400" y="220" fill="#f8fafc">velocity ↓</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="eyebrow">Can Velocity Be ZERO?</div>
+  <h2>Back Where You Started</h2>
+  <div class="card">
+    <p class="lead">A person walks <strong>10 m East</strong> then <strong>10 m West</strong> in <strong>10 s</strong> total.</p>
+    <div class="grid grid2">
+      <label>Total Distance<br><input id="q16a" type="number" placeholder="20"> m</label>
+      <label>Displacement<br><input id="q16b" type="number" placeholder="0"> m</label>
+      <label>Average Speed<br><input id="q16c" type="number" placeholder="2"> m/s</label>
+      <label>Average Velocity<br><input id="q16d" type="number" placeholder="0"> m/s</label>
+    </div>
+    <button class="action" style="margin-top:18px" onclick="check16()">Check All</button>
+    <div id="q16feedback" class="feedback"></div>
+    <div id="badge16" class="badge" style="display:none;margin-top:15px">🏅 Misconception Crusher Unlocked</div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="eyebrow">08 • Position-Time Graph</div>
+  <h2>Position-Time Graph Intro</h2>
+  <p>A position-time graph shows <strong>where an object is at different times.</strong></p>
+  <div class="graph">
+    <svg viewBox="0 0 760 300">
+      <line class="axis" x1="75" y1="250" x2="730" y2="250"/>
+      <line class="axis" x1="75" y1="250" x2="75" y2="25"/>
+      <path class="curve" d="M75 250 L690 55"/>
+      <line class="gridline" x1="75" y1="185" x2="730" y2="185"/><line class="gridline" x1="75" y1="120" x2="730" y2="120"/>
+      <line class="gridline" x1="280" y1="250" x2="280" y2="25"/><line class="gridline" x1="485" y1="250" x2="485" y2="25"/>
+      <circle id="graph17Point" class="point" cx="75" cy="250" r="8"/>
+      <text x="360" y="285">Time (s)</text><text x="10" y="140" transform="rotate(-90 10 140)">Position (m)</text>
+      <text x="65" y="270">0</text><text x="272" y="270">1</text><text x="477" y="270">2</text><text x="682" y="270">3</text>
+    </svg>
+  </div>
+  <input id="time17" type="range" min="0" max="3" step=".1" value="0" oninput="updateGraph17(this.value)">
+  <div class="value-display" id="time17Text">t = 0.0 s</div>
+  <div class="motion-track"><div class="motion-object" id="motion17">🚶</div></div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <div class="eyebrow">Graph Detective</div>
+  <h2>Read the Graph</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Time (s)</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+      <tr><th>Position (m)</th><td>0</td><td>5</td><td>10</td><td>15</td><td>20</td></tr>
+    </table>
+  </div>
+  <div class="grid grid2" style="margin-top:15px">
+    <div class="card"><button class="action" onclick="reveal('q18a')">Q1 — Position at 3 s?</button><div id="q18a" class="explain">At 3 s, position = <strong>15 m</strong>.</div></div>
+    <div class="card"><button class="action" onclick="reveal('q18b')">Q2 — Is it moving?</button><div id="q18b" class="explain">Yes. Position changes with time.</div></div>
+    <div class="card"><button class="action" onclick="reveal('q18c')">Q3 — Position change per second?</button><div id="q18c" class="explain">5 m every second.</div></div>
+    <div class="card"><button class="action" onclick="reveal('q18d')">Q4 — What is its velocity?</button><div id="q18d" class="explain">Velocity = 5 m/s in the positive direction.</div></div>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <div class="eyebrow">Graph Detective 🕵️</div>
+  <h2>Match the Graph to the Motion</h2>
+  <div class="mini-graphs">
+    <div class="mini">
+      <strong>Graph A</strong>
+      <svg viewBox="0 0 220 120"><line x1="20" y1="100" x2="205" y2="100" stroke="#64748b"/><line x1="20" y1="100" x2="20" y2="15" stroke="#64748b"/><line x1="30" y1="90" x2="190" y2="25" stroke="#38bdf8" stroke-width="5"/></svg>
+    </div>
+    <div class="mini">
+      <strong>Graph B</strong>
+      <svg viewBox="0 0 220 120"><line x1="20" y1="100" x2="205" y2="100" stroke="#64748b"/><line x1="20" y1="100" x2="20" y2="15" stroke="#64748b"/><line x1="30" y1="55" x2="190" y2="55" stroke="#38bdf8" stroke-width="5"/></svg>
+    </div>
+    <div class="mini">
+      <strong>Graph C</strong>
+      <svg viewBox="0 0 220 120"><line x1="20" y1="100" x2="205" y2="100" stroke="#64748b"/><line x1="20" y1="100" x2="20" y2="15" stroke="#64748b"/><line x1="30" y1="25" x2="190" y2="90" stroke="#38bdf8" stroke-width="5"/></svg>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <p>Match each graph to a label:</p>
+    <div class="grid grid3">
+      <div><strong>A:</strong><select id="matchA" onchange="matchGraphs()"><option value="">Choose</option><option value="stationary">Stationary</option><option value="positive">Moving positive</option><option value="negative">Moving negative</option></select></div>
+      <div><strong>B:</strong><select id="matchB" onchange="matchGraphs()"><option value="">Choose</option><option value="stationary">Stationary</option><option value="positive">Moving positive</option><option value="negative">Moving negative</option></select></div>
+      <div><strong>C:</strong><select id="matchC" onchange="matchGraphs()"><option value="">Choose</option><option value="stationary">Stationary</option><option value="positive">Moving positive</option><option value="negative">Moving negative</option></select></div>
+    </div>
+    <div id="matchFeedback" class="feedback"></div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide">
+  <div class="eyebrow">09 • Gradient</div>
+  <h2>The Slope Connection</h2>
+  <p class="lead"><strong>Gradient of a position-time graph = velocity.</strong></p>
+  <div class="toggle-group">
+    <button class="action active" id="gentleBtn" onclick="slopeMode('gentle')">Gentle Slope</button>
+    <button class="action" id="steepBtn" onclick="slopeMode('steep')">Steep Slope</button>
+  </div>
+  <div class="card">
+    <div class="graph" style="height:230px">
+      <svg viewBox="0 0 760 230">
+        <line class="axis" x1="65" y1="190" x2="730" y2="190"/>
+        <line class="axis" x1="65" y1="190" x2="65" y2="20"/>
+        <line id="slopeLine" class="curve" x1="65" y1="190" x2="680" y2="85"/>
+        <circle id="slopeDot" class="point" cx="65" cy="190" r="8"/>
+      </svg>
+    </div>
+    <div class="motion-track"><div id="slopeObject" class="motion-object">🚗</div></div>
+    <div id="slopeText" class="feedback">Gentle slope → smaller velocity.</div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide">
+  <div class="eyebrow">Graph Calculation</div>
+  <h2>Find the Gradient</h2>
+  <div class="card">
+    <div class="graph" style="height:220px">
+      <svg viewBox="0 0 760 220">
+        <line class="axis" x1="75" y1="185" x2="720" y2="185"/>
+        <line class="axis" x1="75" y1="185" x2="75" y2="20"/>
+        <line class="curve" x1="180" y1="145" x2="600" y2="45"/>
+        <circle class="point" cx="180" cy="145" r="8"/><circle class="point" cx="600" cy="45" r="8"/>
+        <text x="150" y="170">(2s, 10m)</text><text x="575" y="30">(6s, 30m)</text>
+      </svg>
+    </div>
+    <div class="grid grid3">
+      <label>Δx = 30 − 10 = <input id="g21x" type="number" placeholder="20"> m</label>
+      <label>Δt = 6 − 2 = <input id="g21t" type="number" placeholder="4"> s</label>
+      <label>Gradient = <input id="g21v" type="number" placeholder="5"> m/s</label>
+    </div>
+    <button class="action" style="margin-top:16px" onclick="check21()">Check Calculation</button>
+    <div id="g21feedback" class="feedback"></div>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide">
+  <div class="eyebrow">What’s Wrong? 🧠</div>
+  <h2>Spot the Faulty Logic</h2>
+  <div class="card big-card">
+    <p class="lead">A student says:</p>
+    <div class="callout">“If distance is zero, displacement must be zero. So if displacement is zero, distance must be zero.”</div>
+    <p>Is the student's whole statement true?</p>
+    <button class="action" onclick="truth22(this,false)">TRUE</button>
+    <button class="action" onclick="truth22(this,true)">FALSE</button>
+    <div id="truth22" class="explain"></div>
+  </div>
+</section>
+
+<!-- 23 -->
+<section class="slide">
+  <div class="eyebrow">Ultimate Concept Challenge</div>
+  <h2>Put Everything Together</h2>
+  <div class="card">
+    <p class="lead">Sara walks <strong>6 m East → 2 m West → 4 m East</strong> in <strong>4 s</strong> total.</p>
+    <div class="grid grid2">
+      <label>Distance (m)<br><input id="q23a" type="number" placeholder="12"></label>
+      <label>Displacement (m East)<br><input id="q23b" type="number" placeholder="8"></label>
+      <label>Average Speed (m/s)<br><input id="q23c" type="number" placeholder="3"></label>
+      <label>Average Velocity (m/s East)<br><input id="q23d" type="number" placeholder="2"></label>
+    </div>
+    <button class="action" style="margin-top:16px" onclick="check23()">Check Challenge</button>
+    <div id="q23feedback" class="feedback"></div>
+    <button class="action" style="margin-top:12px" onclick="reveal('why23')">Why aren't average speed and average velocity the same?</button>
+    <div id="why23" class="explain">Average speed uses <strong>total distance</strong>. Average velocity uses <strong>displacement</strong>. Since 12 m ÷ 4 s = 3 m/s but 8 m ÷ 4 s = 2 m/s East, they are different.</div>
+  </div>
+</section>
+
+<!-- 24 -->
+<section class="slide">
+  <div class="eyebrow">FINAL BOSS 🧠🔥</div>
+  <h2>One Lap. Four Questions.</h2>
+  <div class="card">
+    <p class="lead">A runner completes one <strong>400 m track lap</strong> in <strong>80 s</strong>, ending at the start.</p>
+    <div class="ladder">
+      <div class="ladder-item" id="boss1"><span><span class="step-number">1</span>Distance?</span><button class="action" onclick="bossStep(1)">Reveal</button></div>
+      <div class="ladder-item locked" id="boss2"><span><span class="step-number">2</span>Displacement?</span><button class="action" disabled onclick="bossStep(2)">Reveal</button></div>
+      <div class="ladder-item locked" id="boss3"><span><span class="step-number">3</span>Average Speed?</span><button class="action" disabled onclick="bossStep(3)">Reveal</button></div>
+      <div class="ladder-item locked" id="boss4"><span><span class="step-number">4</span>Average Velocity?</span><button class="action" disabled onclick="bossStep(4)">Reveal</button></div>
+    </div>
+    <div id="bossFeedback" class="feedback"></div>
+    <div id="mastery" style="display:none;margin-top:18px">
+      <span class="badge">🏆 FINAL MASTERY UNLOCKED</span>
+      <div class="callout"><strong>An object CAN have non-zero speed but zero average velocity!</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 -->
+<section class="slide">
+  <div class="eyebrow">25 • Mastery Check</div>
+  <h2>One-Slide Summary</h2>
+  <div class="summary-grid">
+    <div class="summary-card"><h3>Motion</h3><p>Change in position over time.</p></div>
+    <div class="summary-card"><h3>Position</h3><p>Location compared with a reference point.</p></div>
+    <div class="summary-card"><h3>Distance</h3><p>Total path. Scalar.</p></div>
+    <div class="summary-card"><h3>Displacement</h3><p>Start → finish + direction. Vector.</p></div>
+    <div class="summary-card"><h3>Speed</h3><p>Distance ÷ time.</p></div>
+    <div class="summary-card"><h3>Velocity</h3><p>Displacement ÷ time + direction.</p></div>
+    <div class="summary-card"><h3>Graph Rule</h3><p>Gradient of position-time = velocity.</p></div>
+    <div class="summary-card"><h3>Key Idea</h3><p>Direction makes velocity different from speed.</p></div>
+  </div>
+  <div class="card" style="margin-top:15px">
+    <h3>Self-Assessment</h3>
+    <div class="grid grid2">
+      <label class="check"><input type="checkbox"> I can explain motion.</label>
+      <label class="check"><input type="checkbox"> I can identify position.</label>
+      <label class="check"><input type="checkbox"> I can distinguish distance and displacement.</label>
+      <label class="check"><input type="checkbox"> I can calculate speed.</label>
+      <label class="check"><input type="checkbox"> I can calculate velocity.</label>
+      <label class="check"><input type="checkbox"> I can read a position-time graph.</label>
+      <label class="check"><input type="checkbox"> I understand gradient = velocity.</label>
+      <label class="check"><input type="checkbox"> I can explain zero displacement.</label>
+    </div>
+    <div id="summaryDone" class="feedback"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="navbar">
+  <button id="prevBtn" onclick="prevSlide()">← Previous</button>
+  <div class="progress-area">
+    <span class="counter" id="counter">Slide 1 of 25</span>
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  </div>
+  <button id="nextBtn" onclick="nextSlide()">Next →</button>
+</nav>
+</div>
+
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let current=0;
+let raceTimer=null;
+let bossProgress=0;
+const total=slides.length;
+
+function showSlide(index,direction=1){
+  if(index<0||index>=total)return;
+  slides.forEach((s,i)=>{
+    s.classList.remove('active','prev');
+    if(i===index)s.classList.add('active');
+    if(direction<0&&i===index)s.classList.add('prev');
+  });
+  current=index;
+  document.getElementById('counter').textContent=`Slide ${current+1} of ${total}`;
+  document.getElementById('progress').style.width=((current+1)/total*100)+'%';
+  document.getElementById('prevBtn').disabled=current===0;
+  document.getElementById('nextBtn').disabled=current===total-1;
+}
+function nextSlide(){showSlide(current+1,1)}
+function prevSlide(){showSlide(current-1,-1)}
+
+document.addEventListener('keydown',e=>{
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();nextSlide()}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prevSlide()}
+});
+
+function mc(btn,id,result){
+  const group=btn.parentElement;
+  group.querySelectorAll('.option').forEach(x=>x.classList.remove('correct','wrong'));
+  btn.classList.add(result);
+  document.getElementById(id).classList.add('show');
+}
+function yesNo(btn,correct,id){
+  const parent=btn.parentElement;
+  parent.querySelectorAll('button').forEach(x=>x.classList.remove('correct','wrong'));
+  btn.classList.add(correct?'correct':'wrong');
+  const el=document.getElementById(id);
+  el.textContent=correct?'✓ Correct!':'✗ Not quite — think about the definition.';
+  el.className='feedback '+(correct?'success':'danger');
+}
+function reveal(id){document.getElementById(id).classList.add('show')}
+
+function updatePosition(v){
+  document.getElementById('positionText').textContent=`Current Position: ${v} meters from the reference point (0 m)`;
+  document.getElementById('positionMarker').style.left=(v/30*100)+'%';
+}
+function positionBrain(btn,correct){
+  document.querySelectorAll('.choice-grid .option').forEach(x=>x.classList.remove('correct','wrong'));
+  btn.classList.add(correct?'correct':'wrong');
+  const box=document.getElementById('positionDiagram');
+  if(correct){
+    box.classList.add('show');
+    box.innerHTML=`<strong class="success">C — 12 m!</strong>
+    <svg class="diagram" viewBox="0 0 760 130">
+      <line x1="70" y1="75" x2="690" y2="75" stroke="#64748b" stroke-width="4"/>
+      <line x1="170" y1="55" x2="170" y2="95" stroke="#fff" stroke-width="3"/>
+      <line x1="520" y1="55" x2="520" y2="95" stroke="#fff" stroke-width="3"/>
+      <circle cx="70" cy="75" r="10" fill="#facc15"/>
+      <circle cx="170" cy="75" r="10" fill="#38bdf8"/>
+      <circle cx="520" cy="75" r="10" fill="#10b981"/>
+      <text x="45" y="35" fill="#fff">Tree = 0 m</text>
+      <text x="135" y="120" fill="#fff">5 m</text>
+      <text x="490" y="120" fill="#fff">12 m</text>
+      <path d="M170 45 L510 45" stroke="#38bdf8" stroke-width="4"/>
+      <text x="300" y="30" fill="#38bdf8">Ali moves east →</text>
+    </svg>`;
+  }else{
+    box.classList.remove('show');
+  }
+}
+function distanceSteps(){
+  const el=document.getElementById('distanceSteps');
+  el.classList.add('show');
+  el.innerHTML=`<div><span class="step-number">1</span>Down: <strong>5 m</strong></div>
+  <div style="margin-top:8px"><span class="step-number">2</span>Right: <strong>8 m</strong></div>
+  <div style="margin-top:8px"><span class="step-number">3</span>Up: <strong>3 m</strong></div>
+  <hr><strong class="success">Total Distance = 5 + 8 + 3 = 16 m</strong>`;
+}
+function checkDistance(){
+  const v=Number(document.getElementById('distanceAnswer').value);
+  const f=document.getElementById('distanceFeedback');
+  if(v===13){
+    f.textContent='✓ Correct! 4 + 3 + 6 = 13 m.';
+    f.className='feedback success';
+    document.getElementById('distanceThought').classList.add('show');
+  }else{
+    f.textContent='✗ Try again. Distance means add every part of the path.';
+    f.className='feedback danger';
+  }
+}
+function pathView(mode){
+  const label=document.getElementById('pathLabel');
+  const arrow=document.getElementById('netArrow');
+  document.getElementById('distanceViewBtn').classList.toggle('active',mode==='distance');
+  document.getElementById('displacementViewBtn').classList.toggle('active',mode==='displacement');
+  if(mode==='distance'){
+    label.textContent='4 E + 3 W + 6 E = 13 m total path';
+    label.setAttribute('fill','#f8fafc');
+    arrow.setAttribute('stroke','#475569');
+  }else{
+    label.textContent='Net displacement = 7 m East';
+    label.setAttribute('fill','#38bdf8');
+    arrow.setAttribute('stroke','#38bdf8');
+    arrow.setAttribute('x2','400');
+  }
+}
+function checkLap(){
+  const d=Number(document.getElementById('lapDistance').value);
+  const disp=Number(document.getElementById('lapDisplacement').value);
+  const el=document.getElementById('lapFeedback');
+  el.classList.add('show');
+  if(d===100&&disp===0){
+    el.innerHTML='<strong class="success">✓ Perfect!</strong><p>The runner travelled 100 m of path, but ended at the starting position. Therefore displacement = 0 m.</p>';
+  }else{
+    el.innerHTML='<strong class="danger">Not quite.</strong><p>Remember: one full lap gives 100 m distance but zero displacement.</p>';
+  }
+}
+function sortChoice(btn,value){
+  const card=btn.closest('.sort-card');
+  const answer=card.dataset.answer;
+  const feedback=card.querySelector('.feedback');
+  card.querySelectorAll('.action').forEach(b=>b.classList.remove('correct','wrong'));
+  btn.classList.add(value===answer?'correct':'wrong');
+  feedback.textContent=value===answer?'✓ Correct':'✗ Try again';
+  feedback.className='feedback '+(value===answer?'success':'danger');
+}
+function startRace(){
+  clearInterval(raceTimer);
+  const a=document.getElementById('carA'),b=document.getElementById('carB');
+  a.style.left='20px';b.style.left='20px';
+  let start=performance.now();
+  const durationA=4000,durationB=8000;
+  function frame(now){
+    const t=now-start;
+    a.style.left=(20+Math.min(t/durationA,1)*calcTrack())+'px';
+    b.style.left=(20+Math.min(t/durationB,1)*calcTrack())+'px';
+    if(t<durationB)raceTimer=requestAnimationFrame(frame);
+    else document.getElementById('raceFeedback').textContent='🏁 Car A wins because it has the greater speed.';
+  }
+  requestAnimationFrame(frame);
+}
+function calcTrack(){return Math.max(150,document.querySelector('.race').clientWidth-80)}
+function speedQuiz(btn,correct){
+  btn.parentElement.querySelectorAll('.option').forEach(x=>x.classList.remove('correct','wrong'));
+  btn.classList.add(correct?'correct':'wrong');
+  const el=document.getElementById('speedSolution');
+  el.classList.add('show');
+  el.innerHTML=correct
+    ?'<strong class="success">✓ Correct!</strong><p>v = distance ÷ time</p><p>v = 240 ÷ 30 = <strong>8 m/s</strong></p>'
+    :'<strong class="danger">✗ Not quite.</strong><p>Use speed = distance ÷ time.</p>';
+}
+function calcVelocity(){
+  const d=Number(document.getElementById('velDisp').value);
+  const t=Number(document.getElementById('velTime').value);
+  const dir=document.getElementById('velDir').value;
+  const out=document.getElementById('velResult');
+  if(t<=0){out.textContent='Enter a time greater than 0 s';return}
+  out.textContent=`${(d/t).toFixed(2).replace(/\.00$/,'')} m/s ${dir}`;
+}
+let snippets=[];
+function snippet(el,value){
+  if(!snippets.includes(value))snippets.push(value);
+  el.classList.toggle('selected');
+  const f=document.getElementById('snippetFeedback');
+  if(snippets.includes('speed')&&snippets.includes('direction')){
+    f.textContent='✓ Correct: Velocity = Speed + Direction';
+    f.className='feedback success';
+  }else{
+    f.textContent='Choose the two words that complete the memory trick.';
+    f.className='feedback muted';
+  }
+}
+function circleQuiz(btn,correct){
+  btn.parentElement.querySelectorAll('.option').forEach(x=>x.classList.remove('correct','wrong'));
+  btn.classList.add(correct?'correct':'wrong');
+  document.getElementById('circleExplain').classList.add('show');
+}
+function check16(){
+  const vals=['q16a','q16b','q16c','q16d'].map(id=>Number(document.getElementById(id).value));
+  const ok=vals[0]===20&&vals[1]===0&&vals[2]===2&&vals[3]===0;
+  const f=document.getElementById('q16feedback');
+  f.textContent=ok?'✓ All four are correct!':'✗ Check the values again.';
+  f.className='feedback '+(ok?'success':'danger');
+  if(ok)document.getElementById('badge16').style.display='inline-flex';
+}
+function updateGraph17(v){
+  const t=Number(v);
+  document.getElementById('time17Text').textContent=`t = ${t.toFixed(1)} s`;
+  const x=75+(t/3)*615;
+  const y=250-(t/3)*195;
+  document.getElementById('graph17Point').setAttribute('cx',x);
+  document.getElementById('graph17Point').setAttribute('cy',y);
+  document.getElementById('motion17').style.left=`calc(${5+t/3*90}% - 15px)`;
+}
+function matchGraphs(){
+  const vals=[matchA.value,matchB.value,matchC.value];
+  const correct=vals[0]==='positive'&&vals[1]==='stationary'&&vals[2]==='negative';
+  const f=document.getElementById('matchFeedback');
+  if(vals.every(Boolean)){
+    f.textContent=correct?'✓ Perfect matching!':'✗ One or more matches are incorrect.';
+    f.className='feedback '+(correct?'success':'danger');
+  }
+}
+let slope='gentle';
+function slopeMode(mode){
+  slope=mode;
+  document.getElementById('gentleBtn').classList.toggle('active',mode==='gentle');
+  document.getElementById('steepBtn').classList.toggle('active',mode==='steep');
+  const line=document.getElementById('slopeLine');
+  line.setAttribute('x2','680');
+  line.setAttribute('y2',mode==='gentle'?85:25);
+  document.getElementById('slopeText').textContent=mode==='gentle'
+    ?'Gentle slope → smaller velocity.'
+    :'Steep slope → larger velocity.';
+  const obj=document.getElementById('slopeObject');
+  obj.style.transition='left 2s linear';
+  obj.style.left='90%';
+  setTimeout(()=>{obj.style.left='0'},50);
+}
+function check21(){
+  const x=Number(document.getElementById('g21x').value);
+  const t=Number(document.getElementById('g21t').value);
+  const v=Number(document.getElementById('g21v').value);
+  const ok=x===20&&t===4&&v===5;
+  const f=document.getElementById('g21feedback');
+  f.textContent=ok?'✓ Correct! Δx = 20 m, Δt = 4 s, gradient = 5 m/s.':'✗ Check each step: Δx = 20, Δt = 4, then 20 ÷ 4 = 5.';
+  f.className='feedback '+(ok?'success':'danger');
+}
+function truth22(btn,correct){
+  btn.parentElement.querySelectorAll('.action').forEach(x=>x.classList.remove('correct','wrong'));
+  btn.classList.add(correct?'correct':'wrong');
+  const f=document.getElementById('truth22');
+  f.classList.add('show');
+  f.innerHTML='<strong class="success">FALSE.</strong><p>Zero displacement does NOT mean zero distance. A runner can travel 100 m around a lap and return to the starting point: distance = 100 m, displacement = 0 m.</p>';
+}
+function check23(){
+  const vals=['q23a','q23b','q23c','q23d'].map(id=>Number(document.getElementById(id).value));
+  const ok=vals[0]===12&&vals[1]===8&&vals[2]===3&&vals[3]===2;
+  const f=document.getElementById('q23feedback');
+  f.textContent=ok?'✓ Challenge complete!':'✗ Check distance, net displacement, and divide each by 4 s.';
+  f.className='feedback '+(ok?'success':'danger');
+}
+function bossStep(n){
+  if(n!==bossProgress+1)return;
+  const answers=['400 m','0 m','5 m/s','0 m/s'];
+  const item=document.getElementById('boss'+n);
+  const btn=item.querySelector('button');
+  btn.textContent=answers[n-1];
+  btn.classList.add('correct');
+  bossProgress=n;
+  if(n<4){
+    const next=document.getElementById('boss'+(n+1));
+    next.classList.remove('locked');
+    next.querySelector('button').disabled=false;
+  }else{
+    document.getElementById('mastery').style.display='block';
+    document.getElementById('bossFeedback').textContent='🏆 All four answers correct!';
+    document.getElementById('bossFeedback').className='feedback success';
+  }
+}
+document.querySelectorAll('.check input').forEach(c=>{
+  c.addEventListener('change',()=>{
+    const boxes=[...document.querySelectorAll('.check input')];
+    const done=boxes.filter(x=>x.checked).length;
+    document.getElementById('summaryDone').textContent=
+      done===boxes.length?'✓ Mastery checklist complete!':`${done}/${boxes.length} concepts checked`;
+    document.getElementById('summaryDone').className='feedback '+(done===boxes.length?'success':'muted');
+  });
+});
+
+showSlide(0);
+</script>
+</body>
+</html>

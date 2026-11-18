@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year 9 Physics Quiz</title>
+<style>
+:root{
+  --ink:#172033;--muted:#65708a;--bg:#f4f7fb;--card:#fff;
+  --accent:#3857d6;--accent2:#eef1ff;--good:#16804b;--bad:#c0392b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,#263b9b,#5874ee);color:white;padding:34px 20px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(25px,4vw,42px)}
+header p{margin:0;opacity:.9}
+main{max-width:900px;margin:25px auto;padding:0 15px}
+.topbar{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.badge{background:var(--accent2);color:var(--accent);padding:8px 12px;border-radius:999px;font-weight:bold}
+.progress{height:10px;background:#dfe5f3;border-radius:20px;overflow:hidden;margin:15px 0 25px}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:.25s}
+.card{background:var(--card);border-radius:20px;padding:28px;box-shadow:0 8px 28px #1b2a5012}
+.question-number{color:var(--accent);font-weight:bold;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+h2{font-size:clamp(20px,3vw,28px);margin:10px 0 25px}
+.options{display:grid;gap:12px}
+.option{border:2px solid #e0e5ef;background:#fff;border-radius:13px;padding:15px;text-align:left;font-size:16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.2s}
+.option:hover{border-color:var(--accent);background:#fafbff}
+.option.selected{border-color:var(--accent);background:var(--accent2)}
+.option:disabled{cursor:default;opacity:1}
+.letter{font-weight:bold;color:var(--accent);min-width:25px}
+.feedback{display:none;margin-top:20px;padding:16px;border-radius:12px;background:#f1f4fa;border-left:5px solid var(--accent)}
+.feedback.show{display:block}
+.feedback.good{border-left-color:var(--good);background:#eaf8f0}
+.feedback.bad{border-left-color:var(--bad);background:#fff0ee}
+.controls{display:flex;justify-content:space-between;gap:12px;margin-top:25px}
+button{border:0;border-radius:11px;padding:12px 20px;font-weight:bold;font-size:15px;cursor:pointer}
+.primary{background:var(--accent);color:white}
+.secondary{background:#e7ebf4;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{margin-top:18px}
+.hint summary{cursor:pointer;color:var(--accent);font-weight:bold}
+.result{text-align:center;display:none}
+.score{font-size:56px;font-weight:bold;color:var(--accent);margin:15px}
+.review{margin-top:25px;text-align:left;display:grid;gap:10px}
+.review div{padding:12px;border-radius:10px;background:#f3f5fa}
+footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px){.card{padding:20px}.controls button{padding:11px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Distance, Displacement, Speed & Velocity</h1>
+  <p>Year 9 Edexcel IGCSE Physics • Hard Level</p>
+</header>
+
+<main>
+  <div class="topbar">
+    <span class="badge" id="counter">Question 1 of 10</span>
+    <span class="badge" id="scoreBadge">Score: 0</span>
+  </div>
+  <div class="progress"><span id="progressBar"></span></div>
+
+  <section class="card" id="quizCard">
+    <div class="question-number" id="questionNumber"></div>
+    <h2 id="questionText"></h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="hint">
+      <details>
+        <summary>Need a hint?</summary>
+        <p id="hintText"></p>
+      </details>
+    </div>
+    <div class="controls">
+      <button class="secondary" id="backBtn">← Back</button>
+      <button class="primary" id="nextBtn" disabled>Next →</button>
+    </div>
+  </section>
+
+  <section class="card result" id="resultCard">
+    <h2>Quiz Complete!</h2>
+    <div class="score" id="finalScore"></div>
+    <p id="resultMessage"></p>
+    <div class="review" id="review"></div>
+    <button class="primary" onclick="restartQuiz()">Try Again</button>
+  </section>
+</main>
+
+<footer>Show your working on paper for every calculation.</footer>
+
+<script>
+const questions = [
+{
+q:"A runner travels 300 m east, then 400 m north, then 300 m west. What are the total distance and magnitude of displacement?",
+o:["1000 m and 400 m","1000 m and 1000 m","400 m and 1000 m","400 m and 400 m"],
+a:0,h:"Distance counts the entire route. Displacement depends only on the starting and finishing positions.",
+e:["The total distance is 300 + 400 + 300 = 1000 m. The runner finishes 400 m north of the start, so displacement is 400 m.","The distance is correct, but the displacement is not 1000 m.","The two values are reversed.","The displacement is 400 m, but the full distance is 1000 m."]
+},
+{
+q:"A car travels 2.4 km east in 120 s, then 1.6 km west in 80 s. What are its average speed and average velocity for the complete journey?",
+o:["20 m/s and 4 m/s east","20 m/s and 20 m/s east","4 m/s and 20 m/s east","12 m/s and 4 m/s west"],
+a:0,h:"Calculate total distance and displacement separately before dividing each by total time.",
+e:["Total distance = 4000 m and total time = 200 s, so average speed = 20 m/s. Displacement = 800 m east, so average velocity = 4 m/s east.","The speed is correct, but velocity uses displacement, not distance.","The two values are reversed.","The net displacement is east, not west, and the average speed is 20 m/s."]
+},
+{
+q:"A cyclist travels 150 m east in 15 s, stops for 10 s, then travels 250 m west in 25 s. What is the average velocity for the entire 50 s interval?",
+o:["2 m/s west","8 m/s west","2 m/s east","10 m/s west"],
+a:0,h:"Include the stopping time in total time. Use net change in position, not total route.",
+e:["Displacement = 250 m west − 150 m east = 100 m west. Average velocity = 100 ÷ 50 = 2 m/s west.","The total distance is 400 m, but velocity uses displacement.","The final position is west of the starting point.","The displacement divided by the full time is 2 m/s west."]
+},
+{
+q:"A student walks 60 m east, then 80 m north, then 60 m west in 100 s. Which statement is correct?",
+o:["Average speed is 2 m/s and average velocity is 0.8 m/s north.","Average speed is 0.8 m/s and average velocity is 2 m/s north.","Average speed and average velocity are both 2 m/s.","Average speed is 2 m/s and average velocity is 1.4 m/s north."],
+a:0,h:"Draw the route and mark the final position relative to the starting point.",
+e:["Distance = 200 m, so average speed = 2 m/s. Displacement = 80 m north, so average velocity = 0.8 m/s north.","The two values are reversed.","The distance and displacement are different.","The displacement is 80 m, not 140 m."]
+},
+{
+q:"A car moves at 12 m/s east for 20 s, then at 8 m/s west for 15 s. What is its average velocity for the entire journey?",
+o:["2.4 m/s east","3.43 m/s east","10 m/s east","3.43 m/s west"],
+a:1,h:"Find the displacement during each section, then divide the net displacement by 35 s.",
+e:["The correct calculation is 120 ÷ 35 ≈ 3.43 m/s east.","Eastward displacement = 12 × 20 = 240 m. Westward displacement = 8 × 15 = 120 m. Net displacement = 120 m east; 120 ÷ 35 ≈ 3.43 m/s east.","A simple average of the speeds is not the average velocity.","The net displacement is east because the eastward displacement is greater."]
+},
+{
+q:"A student walks around a rectangular field measuring 80 m by 60 m and returns to the starting point. The journey takes 140 s. Which statement is correct?",
+o:["Distance is 280 m and displacement is 0 m.","Distance is 0 m and displacement is 280 m.","Distance is 140 m and displacement is 280 m.","Distance is 280 m and displacement is 140 m."],
+a:0,h:"Consider what happens when the final position is exactly the same as the starting position.",
+e:["The perimeter is 2(80 + 60) = 280 m. Returning to the start makes displacement zero.","The student travels 280 m, so distance is not zero.","The time is 140 s, not the distance.","Displacement is zero because the start and finish are the same point."]
+},
+{
+q:"A vehicle travels 500 m north in 25 s and then 1200 m east in 60 s. What is the magnitude of its average velocity?",
+o:["20 m/s","14.1 m/s","15.3 m/s","10 m/s"],
+a:2,h:"Use Pythagoras to find the straight-line displacement before dividing by total time.",
+e:["20 m/s is the average speed: 1700 ÷ 85.","The displacement is √(500² + 1200²) = 1300 m. Dividing by 85 s gives about 15.3 m/s.","The displacement is 1300 m and total time is 85 s, so average velocity magnitude is 15.3 m/s.","The resultant displacement must be used, not one section alone."]
+},
+{
+q:"A car completes one full lap of a circular track of circumference 400 m in 50 s. What are its average speed and average velocity after the lap?",
+o:["8 m/s and 8 m/s","0 m/s and 8 m/s","8 m/s and 0 m/s","0 m/s and 0 m/s"],
+a:2,h:"A complete lap returns the vehicle to its original position.",
+e:["Average speed is 400 ÷ 50 = 8 m/s, but displacement is zero.","The speed is not zero because the car travelled 400 m.","The car travels 400 m, so speed is 8 m/s. Its displacement is zero, so average velocity is zero.","The displacement is zero, but the distance is not zero."]
+},
+{
+q:"Which statement about speed and velocity is correct?",
+o:["Speed is a scalar and velocity is a vector.","Speed and velocity are both vectors.","Speed is a vector and velocity is a scalar.","Speed and velocity always have the same value."],
+a:0,h:"Think about whether direction is required to describe each quantity completely.",
+e:["Speed has magnitude only, while velocity has magnitude and direction.","Velocity is a vector, but speed is scalar.","The definitions are reversed.","They can differ when an object changes direction."]
+},
+{
+q:"A runner moves 100 m east in 20 s, then 100 m west in 20 s, returning to the starting point. Which statement is correct for the complete journey?",
+o:["Average speed is 0 m/s and average velocity is 5 m/s east.","Average speed is 5 m/s and average velocity is 0 m/s.","Average speed is 10 m/s and average velocity is 10 m/s west.","Average speed is 5 m/s and average velocity is 5 m/s west."],
+a:1,h:"Find total distance and net displacement separately.",
+e:["The runner travels 200 m, so average speed is 5 m/s. Displacement is zero, so average velocity is zero.","Total distance = 200 m and total time = 40 s, giving 5 m/s. The runner returns to the start, so average velocity is 0 m/s.","The total distance is not 400 m, and displacement is zero.","The speed is 5 m/s, but the net displacement is zero."]
+}
+];
+
+let current=0, answers=Array(questions.length).fill(null), score=0;
+const $=id=>document.getElementById(id);
+
+function render(){
+  const item=questions[current];
+  $("counter").textContent=`Question ${current+1} of ${questions.length}`;
+  $("scoreBadge").textContent=`Score: ${score}`;
+  $("progressBar").style.width=`${((current+1)/questions.length)*100}%`;
+  $("questionNumber").textContent=`Question ${current+1}`;
+  $("questionText").textContent=item.q;
+  $("hintText").textContent=item.h;
+  $("options").innerHTML="";
+  item.o.forEach((text,i)=>{
+    const b=document.createElement("button");
+    b.className="option";
+    b.disabled=answers[current]!==null;
+    if(answers[current]===i)b.classList.add("selected");
+    b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${text}</span>`;
+    b.onclick=()=>choose(i);
+    $("options").appendChild(b);
+  });
+  $("backBtn").disabled=current===0;
+  $("nextBtn").disabled=answers[current]===null;
+  $("nextBtn").textContent=current===questions.length-1?"Finish →":"Next →";
+  showFeedback();
+}
+function choose(i){
+  if(answers[current]!==null)return;
+  answers[current]=i;
+  if(i===questions[current].a)score++;
+  render();
+}
+function showFeedback(){
+  const chosen=answers[current];
+  const box=$("feedback");
+  if(chosen===null){box.className="feedback";box.innerHTML="";return}
+  const correct=chosen===questions[current].a;
+  box.className="feedback show "+(correct?"good":"bad");
+  box.innerHTML=`<strong>${correct?"Correct!":"Review this question"}</strong><br>${questions[current].e[chosen]}`;
+}
+$("backBtn").onclick=()=>{if(current>0){current--;render()}};
+$("nextBtn").onclick=()=>{if(current<questions.length-1){current++;render()}else finish()};
+function finish(){
+  $("quizCard").style.display="none";
+  $("resultCard").style.display="block";
+  $("finalScore").textContent=`${score} / ${questions.length}`;
+  $("resultMessage").textContent=score>=8?"Excellent work! You are handling the harder questions well.":score>=5?"Good effort. Review the explanations and try again.":"Keep practising. Focus on separating distance from displacement and speed from velocity.";
+  $("review").innerHTML=questions.map((q,i)=>`<div><strong>Q${i+1}:</strong> ${answers[i]===q.a?"✓ Correct":"✗ Review"} — ${q.o[q.a]}</div>`).join("");
+}
+function restartQuiz(){
+  current=0;answers=Array(questions.length).fill(null);score=0;
+  $("quizCard").style.display="block";$("resultCard").style.display="none";render();
+}
+render();
+</script>
+</body>
+</html>
